@@ -1,0 +1,1018 @@
+{
+ "cell": "d7_c1",
+ "T": 2016,
+ "n_windows": {
+  "real": 6072,
+  "ours": 5741,
+  "dimts": 5741,
+  "copy_paste": 5741
+ },
+ "sources": {
+  "real": "data/cohort/matrix_d7_c1",
+  "ours": "results/runs/loo_igfm_priv_d7_c1/base",
+  "dimts": "results/runs/matrix_d7_c1/base",
+  "copy_paste": "results/runs/cp_matrix_d7_c1/base"
+ },
+ "n_all_metrics": 22,
+ "n_battery": 35,
+ "self_check": "NONE — after_strip.json has no entry for this cell",
+ "out_of_range_fraction": {
+  "real": {
+   "lt0": 0.0,
+   "lt40": 0.00030952969132316957,
+   "gt400": 0.0006891508250203902
+  },
+  "ours": {
+   "lt0": 3.4560651177965236e-07,
+   "lt40": 0.00019509487589961376,
+   "gt400": 0.000562647401177274
+  },
+  "dimts": {
+   "lt0": 0.0,
+   "lt40": 0.00014420431704005994,
+   "gt400": 0.0005311972086053257
+  },
+  "copy_paste": {
+   "lt0": 0.0,
+   "lt40": 0.00028754461780067074,
+   "gt400": 0.0006367799979540094
+  }
+ },
+ "real_roles": {
+  "background": 5741,
+  "control": 137,
+  "excluded": 57,
+  "outlier": 137
+ },
+ "dictionary": [
+  {
+   "name": "MAG",
+   "unit": "mg/dL/h",
+   "group": "变异性",
+   "moscardo_DR": 2.98,
+   "panel": "Moscardo2020",
+   "note": "Mean Absolute Glucose change, sum|dG| / hours (Hermanides 2010). NOT MAGE. mg/dL/h; / 18.0182 gives mmol/L/h. On gap-free 5-min data AARC = MAG/60."
+  },
+  {
+   "name": "GVP %",
+   "unit": "%",
+   "group": "变异性",
+   "moscardo_DR": 2.2,
+   "panel": "Moscardo2020",
+   "note": ""
+  },
+  {
+   "name": "J-index",
+   "unit": "0.001 x (mg/dL)^2",
+   "group": "变异性",
+   "moscardo_DR": 1.85,
+   "panel": "Moscardo2020",
+   "note": "0.001 x (mean + SD)^2 with mean, SD in mg/dL."
+  },
+  {
+   "name": "CONGA-1",
+   "unit": "mg/dL",
+   "group": "变异性",
+   "moscardo_DR": 1.73,
+   "panel": "Moscardo2020",
+   "note": ""
+  },
+  {
+   "name": "SD",
+   "unit": "mg/dL",
+   "group": "变异性",
+   "moscardo_DR": 1.62,
+   "panel": "Moscardo2020",
+   "note": ""
+  },
+  {
+   "name": "MAGE",
+   "unit": "mg/dL",
+   "group": "变异性",
+   "moscardo_DR": 1.56,
+   "panel": "Moscardo2020",
+   "note": "Mean amplitude of excursions > 1 within-window SD between adjacent raw turning points, rises and falls both counted, no smoothing. Implementation-dependent; absolute values not comparable to literature MAGE."
+  },
+  {
+   "name": "CV %",
+   "unit": "%",
+   "group": "变异性",
+   "moscardo_DR": 1.33,
+   "panel": "Moscardo2020",
+   "note": ""
+  },
+  {
+   "name": "%T<54",
+   "unit": "%",
+   "group": "低血糖",
+   "moscardo_DR": 2.15,
+   "panel": "Moscardo2020",
+   "note": "G < 54 mg/dL, i.e. < 3.0 mmol/L (TBR level 2)."
+  },
+  {
+   "name": "LBGI",
+   "unit": "index",
+   "group": "低血糖",
+   "moscardo_DR": 1.93,
+   "panel": "Moscardo2020",
+   "note": ""
+  },
+  {
+   "name": "%T<70",
+   "unit": "%",
+   "group": "低血糖",
+   "moscardo_DR": 1.51,
+   "panel": "Moscardo2020",
+   "note": "G < 70 mg/dL; includes readings < 54 (TBR level 1 + 2)."
+  },
+  {
+   "name": "M-value",
+   "unit": "index",
+   "group": "总体",
+   "moscardo_DR": 2.0,
+   "panel": "Moscardo2020",
+   "note": ""
+  },
+  {
+   "name": "IGC",
+   "unit": "index",
+   "group": "总体",
+   "moscardo_DR": 1.92,
+   "panel": "Moscardo2020",
+   "note": ""
+  },
+  {
+   "name": "GRADE",
+   "unit": "index",
+   "group": "总体",
+   "moscardo_DR": 1.67,
+   "panel": "Moscardo2020",
+   "note": ""
+  },
+  {
+   "name": "%T70-180",
+   "unit": "%",
+   "group": "总体",
+   "moscardo_DR": 1.63,
+   "panel": "Moscardo2020",
+   "note": "Implemented as 70 <= G < 180 (half-open); consensus TIR is 70-180 inclusive."
+  },
+  {
+   "name": "HBGI",
+   "unit": "index",
+   "group": "高血糖",
+   "moscardo_DR": 1.83,
+   "panel": "Moscardo2020",
+   "note": ""
+  },
+  {
+   "name": "%T>180",
+   "unit": "%",
+   "group": "高血糖",
+   "moscardo_DR": 1.59,
+   "panel": "Moscardo2020",
+   "note": "Implemented as G >= 180; consensus uses > 180."
+  },
+  {
+   "name": "%T>140",
+   "unit": "%",
+   "group": "高血糖",
+   "moscardo_DR": 1.54,
+   "panel": "Moscardo2020",
+   "note": "Implemented as G >= 140."
+  },
+  {
+   "name": "%GRADEhyper",
+   "unit": "%",
+   "group": "高血糖",
+   "moscardo_DR": 1.5,
+   "panel": "Moscardo2020",
+   "note": ""
+  },
+  {
+   "name": "平均血糖",
+   "unit": "mg/dL",
+   "group": "参考",
+   "moscardo_DR": null,
+   "panel": "all_metrics_reference",
+   "note": ""
+  },
+  {
+   "name": "%T>250",
+   "unit": "%",
+   "group": "参考",
+   "moscardo_DR": null,
+   "panel": "all_metrics_reference",
+   "note": "Implemented as G >= 250; consensus uses > 250."
+  },
+  {
+   "name": "MODD",
+   "unit": "mg/dL",
+   "group": "变异性",
+   "moscardo_DR": 1.47,
+   "panel": "Moscardo2020",
+   "note": ""
+  },
+  {
+   "name": "ADRR",
+   "unit": "index",
+   "group": "变异性",
+   "moscardo_DR": 1.81,
+   "panel": "Moscardo2020",
+   "note": ""
+  },
+  {
+   "name": "GMI %",
+   "unit": "%",
+   "group": "参考",
+   "moscardo_DR": null,
+   "panel": "extra",
+   "note": ""
+  },
+  {
+   "name": "中位血糖",
+   "unit": "mg/dL",
+   "group": "参考",
+   "moscardo_DR": null,
+   "panel": "extra",
+   "note": ""
+  },
+  {
+   "name": "Lability Index",
+   "unit": "(mg/dL)^2 (mean squared 1-h change)",
+   "group": "变异性",
+   "moscardo_DR": 2.11,
+   "panel": "extra",
+   "note": "Implemented as mean of squared 1-h differences, not Ryan 2004's per-hour-per-week normalisation."
+  },
+  {
+   "name": "AARC",
+   "unit": "mg/dL/min",
+   "group": "变异性",
+   "moscardo_DR": 1.95,
+   "panel": "extra",
+   "note": ""
+  },
+  {
+   "name": "CONGA-2",
+   "unit": "mg/dL",
+   "group": "变异性",
+   "moscardo_DR": null,
+   "panel": "extra",
+   "note": ""
+  },
+  {
+   "name": "CONGA-4",
+   "unit": "mg/dL",
+   "group": "变异性",
+   "moscardo_DR": null,
+   "panel": "extra",
+   "note": ""
+  },
+  {
+   "name": "PGS(近似)",
+   "unit": "index",
+   "group": "总体",
+   "moscardo_DR": 1.71,
+   "panel": "extra",
+   "note": "Three-component approximation of Peyser 2018 PGS, not the published formula."
+  },
+  {
+   "name": "GRI",
+   "unit": "0-100",
+   "group": "总体",
+   "moscardo_DR": 1.87,
+   "panel": "extra",
+   "note": ""
+  },
+  {
+   "name": "BGRI",
+   "unit": "index",
+   "group": "总体",
+   "moscardo_DR": null,
+   "panel": "extra",
+   "note": ""
+  },
+  {
+   "name": "%T70-140",
+   "unit": "%",
+   "group": "总体",
+   "moscardo_DR": 1.58,
+   "panel": "extra",
+   "note": ""
+  },
+  {
+   "name": "%T70-160",
+   "unit": "%",
+   "group": "总体",
+   "moscardo_DR": 1.63,
+   "panel": "extra",
+   "note": ""
+  },
+  {
+   "name": "%T50-140",
+   "unit": "%",
+   "group": "总体",
+   "moscardo_DR": null,
+   "panel": "extra",
+   "note": ""
+  },
+  {
+   "name": "%GRADEhypo",
+   "unit": "%",
+   "group": "低血糖",
+   "moscardo_DR": 1.79,
+   "panel": "extra",
+   "note": ""
+  },
+  {
+   "name": "hypo70_n",
+   "unit": "events",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "hypo70_min",
+   "unit": "min",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "hypo70_longest_min",
+   "unit": "min",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "hypo70_censored_n",
+   "unit": "events",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "hypo54_n",
+   "unit": "events",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "hypo54_min",
+   "unit": "min",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "hypo54_longest_min",
+   "unit": "min",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "hypo54_censored_n",
+   "unit": "events",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "hyper250_n",
+   "unit": "events",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "hyper250_min",
+   "unit": "min",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "hyper250_longest_min",
+   "unit": "min",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "hyper250_censored_n",
+   "unit": "events",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "night_%T<70",
+   "unit": "%",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "night_%T<54",
+   "unit": "%",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "day_%T<70",
+   "unit": "%",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "day_%T<54",
+   "unit": "%",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "night_mean",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "day_mean",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h00",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h01",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h02",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h03",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h04",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h05",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h06",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h07",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h08",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h09",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h10",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h11",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h12",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h13",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h14",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h15",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h16",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h17",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h18",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h19",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h20",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h21",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h22",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  },
+  {
+   "name": "h23",
+   "unit": "mg/dL",
+   "group": "event/diurnal (this script)",
+   "moscardo_DR": null,
+   "panel": "new",
+   "note": ""
+  }
+ ],
+ "table_json_comparison": {
+  "real": {
+   "n_table_json": 6072,
+   "n_this": 6072,
+   "max_rel": 0.0,
+   "metrics": {
+    "MAG": {
+     "table_json": 45.65872941660906,
+     "this": 45.65872941660906,
+     "rel": 0.0
+    },
+    "GVP %": {
+     "table_json": 36.29970761456033,
+     "this": 36.29970761456033,
+     "rel": 0.0
+    },
+    "J-index": {
+     "table_json": 38.46422484796078,
+     "this": 38.46422484796078,
+     "rel": 0.0
+    },
+    "CONGA-1": {
+     "table_json": 39.72996362304959,
+     "this": 39.72996362304959,
+     "rel": 0.0
+    },
+    "SD": {
+     "table_json": 48.52559941857094,
+     "this": 48.52559941857094,
+     "rel": 0.0
+    },
+    "MAGE": {
+     "table_json": 88.86840933744882,
+     "this": 88.86840933744882,
+     "rel": 0.0
+    },
+    "CV %": {
+     "table_json": 33.23664567659002,
+     "this": 33.23664567659002,
+     "rel": 0.0
+    },
+    "%T<54": {
+     "table_json": 0.3465605197942154,
+     "this": 0.3465605197942154,
+     "rel": 0.0
+    },
+    "LBGI": {
+     "table_json": 0.845407164673718,
+     "this": 0.845407164673718,
+     "rel": 0.0
+    },
+    "%T<70": {
+     "table_json": 2.6299893996904866,
+     "this": 2.6299893996904866,
+     "rel": 0.0
+    },
+    "M-value": {
+     "table_json": 13.461453680122215,
+     "this": 13.461453680122215,
+     "rel": 0.0
+    },
+    "IGC": {
+     "table_json": 1.5853722807998438,
+     "this": 1.5853722807998438,
+     "rel": 0.0
+    },
+    "GRADE": {
+     "table_json": 4.892645155729267,
+     "this": 4.892645155729267,
+     "rel": 0.0
+    },
+    "%T70-180": {
+     "table_json": 75.3833952882866,
+     "this": 75.3833952882866,
+     "rel": 0.0
+    },
+    "HBGI": {
+     "table_json": 4.9669741735499615,
+     "this": 4.9669741735499615,
+     "rel": 0.0
+    },
+    "%T>180": {
+     "table_json": 21.98661531202292,
+     "this": 21.98661531202292,
+     "rel": 0.0
+    },
+    "%T>140": {
+     "table_json": 44.531013094192446,
+     "this": 44.531013094192446,
+     "rel": 0.0
+    },
+    "%GRADEhyper": {
+     "table_json": 77.52253764806166,
+     "this": 77.52253764806166,
+     "rel": 0.0
+    },
+    "平均血糖": {
+     "table_json": 144.45508656191424,
+     "this": 144.45508656191424,
+     "rel": 0.0
+    },
+    "%T>250": {
+     "table_json": 5.378660439801744,
+     "this": 5.378660439801744,
+     "rel": 0.0
+    },
+    "MODD": {
+     "table_json": 49.01498906010213,
+     "this": 49.01498906010213,
+     "rel": 0.0
+    },
+    "ADRR": {
+     "table_json": 35.1234034545509,
+     "this": 35.1234034545509,
+     "rel": 0.0
+    }
+   }
+  },
+  "dimts": {
+   "n_table_json": 5741,
+   "n_this": 5741,
+   "max_rel": 0.00029638767055129977,
+   "metrics": {
+    "MAG": {
+     "table_json": 35.17019506363067,
+     "this": 35.17019506363067,
+     "rel": 0.0
+    },
+    "GVP %": {
+     "table_json": 23.654710669392383,
+     "this": 23.654710669392383,
+     "rel": 0.0
+    },
+    "J-index": {
+     "table_json": 34.69137124839412,
+     "this": 34.69137124839412,
+     "rel": 0.0
+    },
+    "CONGA-1": {
+     "table_json": 34.41967019058307,
+     "this": 34.41967019058307,
+     "rel": 0.0
+    },
+    "SD": {
+     "table_json": 42.442379993927084,
+     "this": 42.442379993927084,
+     "rel": 0.0
+    },
+    "MAGE": {
+     "table_json": 79.67409048710952,
+     "this": 79.67409048710952,
+     "rel": 0.0
+    },
+    "CV %": {
+     "table_json": 29.791102334866963,
+     "this": 29.791102334866963,
+     "rel": 0.0
+    },
+    "%T<54": {
+     "table_json": 0.16538135604935814,
+     "this": 0.16538135604935814,
+     "rel": 0.0
+    },
+    "LBGI": {
+     "table_json": 0.6082629974271359,
+     "this": 0.6081227267826127,
+     "rel": 0.00023060854452182594
+    },
+    "%T<70": {
+     "table_json": 1.6674390972204944,
+     "this": 1.6674390972204944,
+     "rel": 0.0
+    },
+    "M-value": {
+     "table_json": 10.564449951250403,
+     "this": 10.564449951250403,
+     "rel": 0.0
+    },
+    "IGC": {
+     "table_json": 1.1802268850614555,
+     "this": 1.1802268850614555,
+     "rel": 0.0
+    },
+    "GRADE": {
+     "table_json": 4.563237509375145,
+     "this": 4.563237509375145,
+     "rel": 0.0
+    },
+    "%T70-180": {
+     "table_json": 80.29220339357947,
+     "this": 80.29220339357947,
+     "rel": 0.0
+    },
+    "HBGI": {
+     "table_json": 4.112285529236578,
+     "this": 4.112285529236578,
+     "rel": 0.0
+    },
+    "%T>180": {
+     "table_json": 18.040357509200046,
+     "this": 18.040357509200046,
+     "rel": 0.0
+    },
+    "%T>140": {
+     "table_json": 43.28595413663346,
+     "this": 43.28595413663346,
+     "rel": 0.0
+    },
+    "%GRADEhyper": {
+     "table_json": 76.35670709488477,
+     "this": 76.35670709488477,
+     "rel": 0.0
+    },
+    "平均血糖": {
+     "table_json": 141.59265458664223,
+     "this": 141.59265458664223,
+     "rel": 0.0
+    },
+    "%T>250": {
+     "table_json": 3.224966683532265,
+     "this": 3.224966683532265,
+     "rel": 0.0
+    },
+    "MODD": {
+     "table_json": 41.90294391192877,
+     "this": 41.90294391192877,
+     "rel": 0.0
+    },
+    "ADRR": {
+     "table_json": 27.917939302124946,
+     "this": 27.909664769128597,
+     "rel": 0.00029638767055129977
+    }
+   }
+  },
+  "copy_paste": {
+   "n_table_json": 5741,
+   "n_this": 5741,
+   "max_rel": 0.0,
+   "metrics": {
+    "MAG": {
+     "table_json": 45.799955768436625,
+     "this": 45.799955768436625,
+     "rel": 0.0
+    },
+    "GVP %": {
+     "table_json": 36.40577388566358,
+     "this": 36.40577388566358,
+     "rel": 0.0
+    },
+    "J-index": {
+     "table_json": 38.55852190462391,
+     "this": 38.55852190462391,
+     "rel": 0.0
+    },
+    "CONGA-1": {
+     "table_json": 39.8616168654103,
+     "this": 39.8616168654103,
+     "rel": 0.0
+    },
+    "SD": {
+     "table_json": 48.91500777675228,
+     "this": 48.91500777675228,
+     "rel": 0.0
+    },
+    "MAGE": {
+     "table_json": 89.41165051989216,
+     "this": 89.41165051989216,
+     "rel": 0.0
+    },
+    "CV %": {
+     "table_json": 33.513872542462956,
+     "this": 33.513872542462956,
+     "rel": 0.0
+    },
+    "%T<54": {
+     "table_json": 0.3371132317526674,
+     "this": 0.3371132317526674,
+     "rel": 0.0
+    },
+    "LBGI": {
+     "table_json": 0.8230102433351282,
+     "this": 0.8230102433351282,
+     "rel": 0.0
+    },
+    "%T<70": {
+     "table_json": 2.5874349914151344,
+     "this": 2.5874349914151344,
+     "rel": 0.0
+    },
+    "M-value": {
+     "table_json": 13.371558366453176,
+     "this": 13.371558366453176,
+     "rel": 0.0
+    },
+    "IGC": {
+     "table_json": 1.5742879633587095,
+     "this": 1.5742879633587095,
+     "rel": 0.0
+    },
+    "GRADE": {
+     "table_json": 4.887952152175203,
+     "this": 4.887952152175203,
+     "rel": 0.0
+    },
+    "%T70-180": {
+     "table_json": 75.35216439534068,
+     "this": 75.35216439534068,
+     "rel": 0.0
+    },
+    "HBGI": {
+     "table_json": 4.958061247899609,
+     "this": 4.958061247899609,
+     "rel": 0.0
+    },
+    "%T>180": {
+     "table_json": 22.060400613244195,
+     "this": 22.060400613244195,
+     "rel": 0.0
+    },
+    "%T>140": {
+     "table_json": 45.01085031643733,
+     "this": 45.01085031643733,
+     "rel": 0.0
+    },
+    "%GRADEhyper": {
+     "table_json": 78.56629117392679,
+     "this": 78.56629117392679,
+     "rel": 0.0
+    },
+    "平均血糖": {
+     "table_json": 144.7521854219659,
+     "this": 144.7521854219659,
+     "rel": 0.0
+    },
+    "%T>250": {
+     "table_json": 5.26648162894026,
+     "this": 5.26648162894026,
+     "rel": 0.0
+    },
+    "MODD": {
+     "table_json": 49.38026064169928,
+     "this": 49.38026064169928,
+     "rel": 0.0
+    },
+    "ADRR": {
+     "table_json": 35.31465116532377,
+     "this": 35.31465116532377,
+     "rel": 0.0
+    }
+   }
+  }
+ }
+}

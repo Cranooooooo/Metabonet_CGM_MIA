@@ -1,0 +1,91 @@
+{
+ "screening": {
+  "candidates": [
+   "A1",
+   "A2",
+   "A3",
+   "A4",
+   "B5",
+   "B6",
+   "B7a",
+   "B7b",
+   "C10",
+   "C8",
+   "C9",
+   "D11",
+   "E14"
+  ],
+  "min_methods": 7,
+  "cut_n": 25,
+  "cut_pct": 5.0,
+  "n_consensus": 14,
+  "n_design_outliers": 13,
+  "consensus_not_in_design": [
+   "DCLP5/28"
+  ],
+  "control_votes": {
+   "0": 13
+  },
+  "study_by_role": {
+   "background": {
+    "DCLP3": 86,
+    "DCLP5": 73,
+    "HUPA-UCM": 3,
+    "Loop": 290,
+    "PEDAP": 23
+   },
+   "control": {
+    "DCLP3": 10,
+    "DCLP5": 0,
+    "HUPA-UCM": 0,
+    "Loop": 3,
+    "PEDAP": 0
+   },
+   "excluded": {
+    "DCLP3": 1,
+    "DCLP5": 2,
+    "HUPA-UCM": 0,
+    "Loop": 2,
+    "PEDAP": 0
+   },
+   "outlier": {
+    "DCLP3": 1,
+    "DCLP5": 2,
+    "HUPA-UCM": 0,
+    "Loop": 10,
+    "PEDAP": 0
+   }
+  },
+  "roles": {
+   "background": 475,
+   "control": 13,
+   "outlier": 13,
+   "excluded": 5
+  }
+ },
+ "window_metric_columns": [
+  "平均血糖",
+  "SD",
+  "CV %",
+  "%T70-180",
+  "%T<70",
+  "%T<54",
+  "%T>180",
+  "%T>250",
+  "MAG",
+  "MAGE",
+  "CONGA-1",
+  "GVP %",
+  "LBGI",
+  "HBGI",
+  "hypo70_n",
+  "hypo70_min",
+  "hypo70_longest_min",
+  "hypo54_n",
+  "hypo54_min",
+  "hyper250_n",
+  "night_%T<70",
+  "day_%T<70"
+ ],
+ "note": "Window-level medians use real windows only. 'detected' = p_emp < 0.05 under the 25-draw cross-include null (resolution 1/26)."
+}
