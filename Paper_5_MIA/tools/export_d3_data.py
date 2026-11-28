@@ -22,14 +22,15 @@ MG = 18.0182
 CORE = ['MAG', 'GVP %', 'J-index', 'CONGA-1', 'SD', 'MAGE', 'CV %', '%T<54', 'LBGI', '%T<70',
         'M-value', 'IGC', 'GRADE', '%T70-180', 'HBGI', '%T>180', '%T>140', '%GRADEhyper',
         '平均血糖', '%T>250']
-NAMES = {'平均血糖': 'Mean glucose', '%T70-180': 'TIR 70–180', '%T<70': 'TBR <70', '%T<54': 'TBR <54',
-         '%T>180': 'TAR ≥180', '%T>250': 'TAR ≥250', '%T>140': 'Time ≥140',
+NAMES = {'平均血糖': 'Mean glucose', '%T70-180': 'TIR 3.9–10.0', '%T<70': 'TBR <3.9', '%T<54': 'TBR <3.0',
+         '%T>180': 'TAR ≥10.0', '%T>250': 'TAR ≥13.9', '%T>140': 'TAR ≥7.8',
          '%GRADEhyper': 'GRADE hyper', 'GVP %': 'GVP', 'CV %': 'CV'}
-# Display grouping of the core battery (clinical reading order, not the source dictionary's).
-GROUPS = [('Variability', ['MAG', 'GVP %', 'CONGA-1', 'SD', 'MAGE', 'CV %', 'J-index']),
-          ('Low glucose', ['%T<54', '%T<70', 'LBGI']),
-          ('High glucose', ['%T>250', '%T>180', '%T>140', '%GRADEhyper', 'HBGI']),
-          ('Overall', ['平均血糖', '%T70-180', 'GRADE', 'M-value', 'IGC'])]
+# Display order of the core battery: same order as Table 2 (time in ranges, then SD and CV,
+# then the remaining metrics), changed 2026-11-27 at the mentor's request.
+GROUPS = [('Time in ranges', ['%T70-180', '%T<70', '%T<54', '%T>140', '%T>180', '%T>250']),
+          ('SD and CV', ['SD', 'CV %']),
+          ('Other metrics', ['平均血糖', 'MAGE', 'CONGA-1', 'MAG', 'GVP %', 'J-index', 'LBGI', 'HBGI',
+                             'GRADE', '%GRADEhyper', 'M-value', 'IGC'])]
 assert sorted(sum((g for _, g in GROUPS), [])) == sorted(CORE)
 
 
@@ -108,7 +109,7 @@ ph = pd.read_csv(SRC/'fig3_patient_phenotypes.csv')
 z = pd.read_csv(SRC/'fig3_membership_z.csv', index_col=0)
 p = pd.read_csv(SRC/'fig3_membership_p.csv', index_col=0)
 feat = {'平均血糖_cohort_percentile': 'Mean', 'CV %_cohort_percentile': 'CV',
-        '%T70-180_cohort_percentile': 'TIR', '%T<70_cohort_percentile': 'TBR <70',
+        '%T70-180_cohort_percentile': 'TIR', '%T<70_cohort_percentile': 'TBR <3.9',
         'MAG_cohort_percentile': 'MAG', 'CONGA-1_cohort_percentile': 'CONGA-1'}
 patients = []
 for _, row in ph.iterrows():

@@ -20,7 +20,7 @@ from ..clinical import cgm_metrics as CM
 from ..data.cohort import channel_raw
 from .common import robust_mahalanobis, robust_scale
 
-CONSENSUS = ["tir_70_180", "tbr_70", "t_lt_54", "tar_180", "t_gt_250", "mean", "gmi", "cv"]
+CONSENSUS = ["tir_70_180", "tbr_70", "t_lt_54", "tar_180", "t_gt_250", "mean", "ugmi", "cv"]  # uGMI since 2026-11-27; targets unchanged (results/matrix/outliers_ugmi)
 CLUSTER_REPS = ["conga1", "grade_hypo", "grade_hyper", "cv", "gri"]
 CV_UNSTABLE = 36.0
 

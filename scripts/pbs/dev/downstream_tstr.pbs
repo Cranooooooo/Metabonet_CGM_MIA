@@ -1,0 +1,29 @@
+#!/bin/bash
+#PBS -N tstr
+#PBS -P 11704243
+#PBS -l select=1:ncpus=8:ngpus=1:mem=64gb
+#PBS -l walltime=02:00:00
+#PBS -j oe
+#
+# 临床下游任务 TSTR:合成训练 -> 26 个目标的真实记录上测试。
+#
+#   qsub -v CELL=d1_c1 scripts/pbs/dev/downstream_tstr.pbs
+#   qsub -v CELL=d1_c2 scripts/pbs/dev/downstream_tstr.pbs
+#   qsub -v CELL=d7_c1 scripts/pbs/dev/downstream_tstr.pbs
+#
+# ⚠️ -v 的值里不能有空格(PITFALLS:空格会把 PBS 的逗号解析打断)。
+#
+# 1 张 GPU + walltime 恰好 02:00:00 -> 路由到 gdev(每人可跑 10 个,三个 cell
+# 可以同时跑,不占 g1/g2/g3 那些 max_run=1 的槽位)。
+#
+# 时长依据:每个 arm 训练样本裁到 20 万条,GRU(hidden 32) 4 轮 batch 512
+#   -> 约 1,560 步/轮 x 4 = 6,240 步,单步是 24 时间步的小 GRU,卡上分钟级。
+#   最多 8 个 arm x 3 个种子 = 24 次训练 -> 估计 30-45 分钟,2 小时有余量。
+source "${REPO:-$HOME/workspace/Project_CGM/CGM-OutlierMIA-master}/scripts/pbs/env.sh"
+conda activate "$ENV_PREFIX"; cd "$REPO"
+set -euo pipefail
+mkdir -p logs results/clinical
+CELL="${CELL:?要 -v CELL=d1_c1 / d1_c2 / d7_c1}"
+LOG=logs/downstream_tstr.${CELL}.log
+python -u scripts/downstream_tstr.py --cell "$CELL" > "$LOG" 2>&1
+tail -40 "$LOG"

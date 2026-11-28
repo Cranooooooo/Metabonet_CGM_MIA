@@ -1,0 +1,25 @@
+#!/bin/bash
+#PBS -N clinwin
+#PBS -P 11704243
+#PBS -l select=1:ncpus=8:mem=64gb
+#PBS -l walltime=02:00:00
+#PBS -j oe
+#
+# 逐窗口临床指标 + 事件/昼夜 + 指标字典。一个 cell 一个作业:
+#   for C in d1_c1 d1_c2 d7_c1; do qsub -v CELL=$C -o logs/clinical_windows_$C.pbs.log scripts/pbs/dev/clinical_windows.pbs; done
+#
+# 纯 CPU,0 GPU + walltime 恰好 02:00:00 -> qdev;必须写 mem=(PITFALLS 8)。
+# 内存:d7 真实 6,072 x 2,016 + 3 个发布各 ~5,741 x 2,016,float64 各 ~0.1 GB,
+# full_battery 的中间量是这个的若干倍,64 GB 足够。
+# 输出已存在就跳过,FORCE=1 强制重算。
+source "${REPO:-$HOME/workspace/Project_CGM/CGM-OutlierMIA-master}/scripts/pbs/env.sh"
+conda activate "$ENV_PREFIX"; cd "$REPO"
+set -euo pipefail
+: "${CELL:?要 -v CELL=d1_c1|d1_c2|d7_c1}"
+mkdir -p logs results/clinical/windows
+OUT=results/clinical/windows/${CELL}.parquet
+if [ -f "$OUT" ] && [ "${FORCE:-0}" != "1" ]; then
+  echo "[cw] $OUT 已有,跳过(FORCE=1 可重算)"; exit 0
+fi
+export PYTHONPATH="$REPO/scripts:${PYTHONPATH:-}"
+python -u scripts/clinical_windows.py --cell "$CELL"

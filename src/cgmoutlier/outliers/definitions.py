@@ -29,7 +29,7 @@ from __future__ import annotations
 
 # Consensus metrics (Battelino 2019). Keys match m7mia.clinical.cgm_metrics.
 CONSENSUS = ["tir_70_180", "tbr_70", "t_lt_54", "tar_180", "t_gt_250",
-             "mean", "gmi", "cv"]
+             "mean", "ugmi", "cv"]  # uGMI since 2026-11-27; targets unchanged (results/matrix/outliers_ugmi)
 # Highest-DR representative of each of the five correlation clusters at |r_s| >= .85
 CLUSTER_REPS = ["conga1", "grade_hypo", "grade_hyper", "cv", "gri"]
 CV_UNSTABLE = 36.0          # consensus threshold for unstable glycaemia

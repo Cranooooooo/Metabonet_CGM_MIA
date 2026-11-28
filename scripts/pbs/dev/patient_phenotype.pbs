@@ -1,0 +1,19 @@
+#!/bin/bash
+#PBS -N pheno
+#PBS -P 11704243
+#PBS -l select=1:ncpus=2:mem=16gb
+#PBS -l walltime=02:00:00
+#PBS -j oe
+#PBS -o logs/patient_phenotype.pbs.log
+#
+# 逐患者表型总表。只读已有结果,秒级。依赖:
+#   results/clinical/windows/{d1_c1,d7_c1}.parquet  (clinical_windows.pbs)
+#   results/matrix/mechanism_null.json 的逐人版     (mechanism_null.py --merge)
+# 用 -W depend=afterok:... 挂在它们后面;afterok 不会被 qdel 放行(afterany 会,PITFALLS)。
+# 0 GPU + walltime 恰好 02:00:00 -> qdev;必须写 mem=(PITFALLS 8)。
+source "${REPO:-$HOME/workspace/Project_CGM/CGM-OutlierMIA-master}/scripts/pbs/env.sh"
+conda activate "$ENV_PREFIX"; cd "$REPO"
+set -euo pipefail
+mkdir -p logs
+python -u scripts/mechanism_null.py --merge
+python -u scripts/patient_phenotype.py

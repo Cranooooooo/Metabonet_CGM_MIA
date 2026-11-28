@@ -6,7 +6,7 @@ S=pd.read_csv(R/'figs/source_data/clinical_summary.csv')
 M=pd.read_csv(R/'figs/source_data/metric_dictionary.csv');M=M.drop_duplicates('name')
 ref=pd.read_csv(R/'figs/source_data/reference_sensitivity.csv')
 core=json.loads((R/'figs/source_data/build_summary.json').read_text())['core20']
-extras=['GMI %','中位血糖','Lability Index','AARC','CONGA-2','CONGA-4','PGS(近似)','GRI','BGRI','%T70-140','%T70-160','%T50-140','%GRADEhypo']
+extras=['uGMI %','中位血糖','Lability Index','AARC','CONGA-2','CONGA-4','PGS(近似)','GRI','BGRI','%T70-140','%T70-160','%T50-140','%GRADEhypo']
 name={'平均血糖':'Mean glucose','中位血糖':'Median glucose','PGS(近似)':'PGS approximation'}
 def esc(x):return str(x).replace('&',r'\&').replace('%',r'\%').replace('_',r'\_').replace('>=',r'$\geq$').replace('<',r'$<$').replace('>',r'$>$')
 def label(x):return esc(name.get(x,x))
@@ -29,20 +29,20 @@ p=[r'''\documentclass[10pt]{article}
 \section*{Clinical evaluation population and metric scope}
 The primary clinical reference consists of 5,741 real windows from the 475 background participants, compared with 5,741 synthetic windows from each of the background releases of CGM-FM, DiM-TS and the copy-paste control. The same set sizes apply in all three configurations. All 6,072 real windows from 506 participants are retained as a sensitivity reference. This is a comparison to the training population, not evidence of generalization to an independent clinical cohort. Each model contributes one background release; repeated windows are not independent patients.
 
-The fixed one-day core contains 20 outputs. Thirteen additional metrics bring the complete one-day battery to 33; seven-day windows additionally include MODD and ADRR, giving 35 battery outputs. Event, position-based and hourly summaries are separate derived outputs and are not counted as members of the core battery. The core follows the fixed output list of the metric implementation rather than observed model fit. Clinical thresholds below are in mg/dL; glucose-valued continuous summaries are converted to mmol/L using 18.0182 mg/dL per mmol/L where indicated.
+The fixed one-day core contains 20 outputs. Thirteen additional metrics bring the complete one-day battery to 33; seven-day windows additionally include MODD and ADRR, giving 35 battery outputs. Event, position-based and hourly summaries are separate derived outputs and are not counted as members of the core battery. The core follows the fixed output list of the metric implementation rather than observed model fit. Glucose values and clinical thresholds below are in mmol/L.
 
 \begin{table}[ht]
 \centering\small
-\caption{Source-study composition of the target and background populations.}
+\caption{Source-dataset composition of the target and background populations.}
 \begin{tabular}{lrrrr}\toprule
-Study & Atypical & Control & Background & Excluded \\\midrule
+Dataset & Atypical & Control & Background & Excluded \\\midrule
 ''']
 meta=json.loads((D/'phenotype/meta.json').read_text())['screening']['study_by_role']
 for study in ['Loop','DCLP3','DCLP5','HUPA-UCM','PEDAP']:
  p.append(study+' & '+' & '.join(str(meta[g][study]) for g in ['outlier','control','background','excluded'])+r' \\')
 p.append(r'''\midrule Total & 13 & 13 & 475 & 5 \\\bottomrule\end{tabular}
 \end{table}
-The five excluded participants were selected as consensus outliers under one to three of four screening seeds. The controls came from a pool of 390 participants never flagged by any screening method under any seed. Controls are therefore selected typical participants, not a random population sample. Study origin differs between the groups; no fairness or independent physiological-risk association is inferred.
+The five excluded participants were selected as consensus outliers under one to three of four screening seeds. The controls came from a pool of 390 participants never flagged by any screening method under any seed. Controls are therefore selected typical participants, not a random population sample. Source dataset differs between the groups; no fairness or independent physiological-risk association is inferred.
 \clearpage
 \begin{figure}[p]\centering
 \includegraphics[width=\linewidth]{figs/publication/figS1_clinical_configurations.pdf}
@@ -51,7 +51,7 @@ The five excluded participants were selected as consensus outliers under one to 
 \clearpage
 \begin{figure}[p]\centering
 \includegraphics[width=\linewidth]{figs/publication/figS2_joint_phenotypes.pdf}
-\caption{Joint CGM phenotypes across configurations. Top row: mean glucose and CV. Bottom row: TIR and TBR below 70 mg/dL. Columns correspond to one-day CGM, one-day CGM with basal insulin and seven-day CGM. Every point is a window (5,741 per real or synthetic set); marks are rendered with transparency without subsampling. Lines connect medians within up to eight equal-frequency bins of the horizontal variable, calculated separately for each set; tied bin boundaries are merged. Real/synthetic windows are not patient-paired. Lines and rank correlations in source data are descriptive and not causal or inferential associations.}
+\caption{Joint CGM phenotypes across configurations. Top row: mean glucose and CV. Bottom row: TIR and TBR below 3.9 mmol/L. Columns correspond to one-day CGM, one-day CGM with basal insulin and seven-day CGM. Every point is a window (5,741 per real or synthetic set); marks are rendered with transparency without subsampling. Lines connect medians within up to eight equal-frequency bins of the horizontal variable, calculated separately for each set; tied bin boundaries are merged. Real/synthetic windows are not patient-paired. Lines and rank correlations in source data are descriptive and not causal or inferential associations.}
 \end{figure}
 \clearpage
 \section*{Metric definitions and interpretation}
@@ -64,32 +64,32 @@ MAG is the mean absolute glucose change per elapsed hour, not the mean amplitude
 ''')
 defs={
 'MAG':r'Sum of absolute adjacent glucose differences divided by elapsed hours; reported in mmol/L/h.',
-'GVP %':r'Percentage excess of glucose-trajectory path length over a flat trace, calculated with five-minute time spacing and glucose in mg/dL. It is not CV.',
-'J-index':r'$0.001(\mu+SD)^2$, with glucose moments in mg/dL.',
+'GVP %':r'Percentage excess of glucose-trajectory path length over a flat trace, calculated with five-minute time spacing and glucose differences multiplied by 18.0182, as in the original definition. It is not CV.',
+'J-index':r'$0.3247(\mu+SD)^2$, with glucose moments in mmol/L.',
 'CONGA-1':r'Sample SD of one-hour glucose differences; mmol/L.',
 'SD':r'Within-window sample standard deviation of glucose; mmol/L.',
 'MAGE':r'Mean amplitude of adjacent raw turning-point excursions exceeding one within-window sample SD, including rises and falls; mmol/L. Implementation-dependent; no claim of equivalence to other MAGE algorithms.',
 'CV %':r'$100 SD/\mu$, with both moments from the same window.',
-'%T<54':r'Percentage of readings strictly below 54 mg/dL; includes all below-threshold readings, whether or not an event qualifies.',
-'LBGI':r'Mean low-side risk after the Kovatchev transformation. Glucose is clipped to 20--600 mg/dL for this transformation.',
-'%T<70':r'Percentage of readings strictly below 70 mg/dL. This includes the below-54 subset; the two percentages must not be added.',
-'M-value':r'Mean of $|10\log_{10}(G/100)|^3$, using glucose in mg/dL.',
-'IGC':r'Sum of high and low glucose indices, with thresholds 140 and 80 mg/dL, exponents 1.1 and 2, and divisor 30.',
+'%T<54':r'Percentage of readings strictly below 3.0 mmol/L; includes all below-threshold readings, whether or not an event qualifies.',
+'LBGI':r'Mean low-side risk after the Kovatchev transformation. Glucose is clipped to 1.1--33.3 mmol/L for this transformation.',
+'%T<70':r'Percentage of readings strictly below 3.9 mmol/L. This includes the below-3.0 subset; the two percentages must not be added.',
+'M-value':r'Mean of $|10\log_{10}(G/5.550)|^3$, using glucose in mmol/L.',
+'IGC':r'Sum of high and low glucose indices, with thresholds 7.8 and 4.4 mmol/L, exponents 1.1 and 2, and divisor 30, applied to glucose differences multiplied by 18.0182 as in the original definition.',
 'GRADE':r'Within-window median of the implemented GRADE risk transform (glucose converted to mmol/L; transformed risk clipped to 0--50).',
-'%T70-180':r'Percentage of readings with $70\leq G<180$ mg/dL. The upper boundary is excluded in this implementation.',
+'%T70-180':r'Percentage of readings with $3.9\leq G<10.0$ mmol/L. The upper boundary is excluded in this implementation.',
 'HBGI':r'Mean high-side risk after the Kovatchev transformation, with the same glucose clipping as LBGI.',
-'%T>180':r'Implemented as percentage of readings with $G\geq180$ mg/dL, despite the legacy field name.',
-'%T>140':r'Implemented as percentage of readings with $G\geq140$ mg/dL.',
+'%T>180':r'Implemented as percentage of readings with $G\geq10.0$ mmol/L, despite the legacy field name.',
+'%T>140':r'Implemented as percentage of readings with $G\geq7.8$ mmol/L.',
 '%GRADEhyper':r'Percentage of total GRADE risk contributed by glucose values above 7.8 mmol/L, not the percentage of time above that threshold.',
 '平均血糖':r'Within-window mean glucose; mmol/L.',
-'%T>250':r'Implemented as percentage of readings with $G\geq250$ mg/dL.'}
+'%T>250':r'Implemented as percentage of readings with $G\geq13.9$ mmol/L.'}
 for m in core:p.append(label(m)+' & '+defs[m]+r' \\')
 p.append(r'''\bottomrule\end{longtable}
 
-The 13 supplementary metrics are GMI, median glucose, the implemented lability index, AARC, CONGA-2, CONGA-4, an approximate PGS, GRI, BGRI, time in 70--140, 70--160 and 50--140 mg/dL, and the hypoglycaemic GRADE fraction. AARC is MAG/60 when expressed in mg/dL/min and is not independent evidence. The lability index here is the mean squared one-hour glucose difference, not a per-week-normalized clinical lability index. PGS is explicitly an approximation. GMI from short windows is retained only as a computational summary, not as a substitute for measured HbA1c or long-term clinical control. MODD is the mean absolute difference between observations 24 hours apart; ADRR is the mean over days of the maximum low-side plus maximum high-side glucose-risk score.
+The 13 supplementary metrics are uGMI, median glucose, the implemented lability index, AARC, CONGA-2, CONGA-4, an approximate PGS, GRI, BGRI, time in 3.9--7.8, 3.9--8.9 and 2.8--7.8 mmol/L, and the hypoglycaemic GRADE fraction. AARC is MAG/60 when expressed in mmol/L/min and is not independent evidence. The lability index here is the mean squared one-hour glucose difference, not a per-week-normalized clinical lability index. PGS is explicitly an approximation. GMI from short windows is retained only as a computational summary, not as a substitute for measured HbA1c or long-term clinical control. MODD is the mean absolute difference between observations 24 hours apart; ADRR is the mean over days of the maximum low-side plus maximum high-side glucose-risk score.
 
 \section*{Event structure and temporal interpretation}
-For events below 70 or 54 mg/dL, three consecutive below-threshold readings are required. An event ends after three consecutive readings at or above that same threshold; shorter recoveries are included within its span. Observed duration extends from the first to the last below-threshold sample, inclusive of the five-minute sampling interval. Boundary-touching events are retained, so durations and counts are window-limited. The 54-mg/dL implementation uses a threshold-specific recovery rule and should not be equated with definitions requiring recovery above 70 mg/dL for every event. Event duration therefore need not equal TBR times total recording time. Event counts at the two thresholds are nested and must not be summed. Results describe glucose-defined events, not clinically adjudicated severe hypoglycaemia.
+For events below 3.9 or 3.0 mmol/L, three consecutive below-threshold readings are required. An event ends after three consecutive readings at or above that same threshold; shorter recoveries are included within its span. Observed duration extends from the first to the last below-threshold sample, inclusive of the five-minute sampling interval. Boundary-touching events are retained, so durations and counts are window-limited. The 3.0-mmol/L implementation uses a threshold-specific recovery rule and should not be equated with definitions requiring recovery above 3.9 mmol/L for every event. Event duration therefore need not equal TBR times total recording time. Event counts at the two thresholds are nested and must not be summed. Results describe glucose-defined events, not clinically adjudicated severe hypoglycaemia.
 
 The main manuscript uses event summaries from one-day windows. Comparisons across one- and seven-day windows would require exposure normalization and consideration of different boundary-censoring effects. No clinical nighttime interpretation is made because the local-time status of source timestamps is not established. Hourly summaries describe positions in aligned windows, not independently verified circadian physiology.
 
@@ -107,7 +107,7 @@ for c,title in zip(['d1_c1','d1_c2','d7_c1'],['1-day CGM','1-day CGM + basal','7
 p.append(r'''\bottomrule\end{tabular}\end{table}
 
 \section*{Source data and scope}
-Source tables provide per-metric sample size, missing-value count, mean, SD, median, quartiles, zero proportion, KS distance and Wasserstein distance for all configurations and evaluated releases. The patient table contains the anonymized figure identifier, study, selection group, pair and phenotype percentile. Membership and transformation tables preserve all target observations. Full-cohort means and medians for the one-day configurations were checked against 528 stored summary statistics with relative and absolute tolerance $10^{-9}$. Figures are reproducible from per-window metrics and patient-level audit outputs.
+Source tables provide per-metric sample size, missing-value count, mean, SD, median, quartiles, zero proportion, KS distance and Wasserstein distance for all configurations and evaluated releases. The patient table contains the anonymized figure identifier, source dataset, selection group, pair and phenotype percentile. Membership and transformation tables preserve all target observations. Full-cohort means and medians for the one-day configurations were checked against 528 stored summary statistics with relative and absolute tolerance $10^{-9}$. Figures are reproducible from per-window metrics and patient-level audit outputs.
 
 The analysis evaluates membership under the specified attack and clinical agreement with the background training population. It does not establish protection against an adaptive attacker, demographic fairness, or downstream clinical validity. All results derive from one training replicate; confidence intervals over independent training runs are therefore unavailable.
 \end{document}
@@ -126,6 +126,9 @@ setup = r'''% Shared supplementary content. Edit here for the collaborative manu
 \renewcommand{\theHfigure}{supp.\arabic{figure}}
 \renewcommand{\theHtable}{supp.\arabic{table}}
 '''
-(R/'sections/06_supplementary.tex').write_text(setup + content + '\n\\clearpage\n\\endgroup\n')
-(R/'supplementary.tex').write_text(preamble + '\\begin{document}\n\\input{sections/06_supplementary}\n\\end{document}\n')
-print('Shared supplementary body and standalone wrapper written')
+# Disabled 2026-11-28: sections/06_supplementary.tex is now edited by hand (S1-S4 renumbering,
+# DiM-TS checkpoint figure, labels, uGMI and wording changes); regenerating it would undo them.
+# The standalone supplementary.tex wrapper is no longer used (the supplement is built into main.tex).
+# (R/'sections/06_supplementary.tex').write_text(setup + content + '\n\\clearpage\n\\endgroup\n')
+# (R/'supplementary.tex').write_text(preamble + '\\begin{document}\n\\input{sections/06_supplementary}\n\\end{document}\n')
+print('Supplement text not written (disabled; see comment above)')

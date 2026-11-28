@@ -1,0 +1,46 @@
+#!/bin/bash
+#PBS -N atkalt
+#PBS -P 11704243
+#PBS -l select=1:ncpus=16:mem=64gb
+#PBS -l walltime=02:00:00
+#PBS -j oe
+#PBS -o logs/attacks_alt.pbs.log
+#
+# 六个攻击 + 多重攻击校正,跑满 membership_null 的全部 17 个 (cell, arm)。
+# 纯 CPU,同 mitigation_null.pbs 的理由 —— 不要 GPU。
+#
+# 时长依据:每个组合 26 目标 x 26 发布 x 2 遍(2-近邻一遍、mean 一遍),
+#   即 membership_null 的约 2 倍单位成本 x 17 个组合。那个作业给的是 10 小时
+#   并且跑完了,所以这里同样给 10 小时;实测分片是分钟级。
+#
+# min_mean 会和 results/matrix/membership_null.json 逐人对一遍 —— 那是这个脚本
+# 的自检,对不上就是有东西错了,合并时会把不一致的组合列出来。
+#
+# 断点续跑:每个组合一个分片,已存在就跳过。FORCE=1 强制重算。
+source "${REPO:-$HOME/workspace/Project_CGM/CGM-OutlierMIA-master}/scripts/pbs/env.sh"
+conda activate "$ENV_PREFIX"; cd "$REPO"
+set -euo pipefail
+mkdir -p logs results/matrix/attacks_alt
+LOG=logs/attacks_alt.live.log
+FORCE="${FORCE:-0}"
+COMBOS="d1_c1:ours d1_c1:backbone d1_c1:dimts d1_c1:copy_paste d1_c1:diffwave
+        d1_c1:fourierdiff d1_c1:diffusionts
+        d1_c2:ours d1_c2:backbone d1_c2:dimts d1_c2:copy_paste d1_c2:diffwave
+        d1_c2:fourierdiff d1_c2:diffusionts
+        d7_c1:ours d7_c1:dimts d7_c1:copy_paste"
+{
+echo "===== $(date '+%F %T')  多攻击面板 ====="
+for CA in $COMBOS; do
+  C="${CA%%:*}"; A="${CA##*:}"
+  OUT=results/matrix/attacks_alt/${C}_${A}.json
+  if [ -f "$OUT" ] && [ "$FORCE" != "1" ]; then
+    echo "---- $C/$A 已有 $OUT,跳过(FORCE=1 可重算) ----"; continue
+  fi
+  echo; echo "---- $C/$A  $(date '+%T') ----"
+  python -u scripts/attacks_alt.py --cell "$C" --arm "$A"
+done
+echo; echo "---- 合并 ----"
+python -u scripts/attacks_alt.py --merge
+echo; echo "===== ATTACKS ALT OK $(date '+%F %T') ====="
+} > "$LOG" 2>&1
+tail -60 "$LOG"

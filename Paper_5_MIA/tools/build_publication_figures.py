@@ -29,14 +29,23 @@ COL={'real':'#343A40','ours':'#167D9A','dimts':'#C16C3C','copy_paste':'#8C9399',
 LABEL={'real':'Real background','ours':'CGM-FM','dimts':'DiM-TS','copy_paste':'Copy-paste'}
 CELLS=['d1_c1','d1_c2','d7_c1']; CELL=['1 day, CGM','1 day, CGM + basal','7 days, CGM']
 CORE=['MAG','GVP %','J-index','CONGA-1','SD','MAGE','CV %','%T<54','LBGI','%T<70','M-value','IGC','GRADE','%T70-180','HBGI','%T>180','%T>140','%GRADEhyper','平均血糖','%T>250']
-NAMES={'平均血糖':'Mean glucose','中位血糖':'Median glucose','%T70-180':'TIR [70, 180)',
- '%T<70':'TBR <70','%T<54':'TBR <54','%T>180':'TAR ≥180','%T>250':'TAR ≥250',
- '%T>140':'Time ≥140','%GRADEhyper':'GRADE hyper (%)','%GRADEhypo':'GRADE hypo (%)',
+NAMES={'平均血糖':'Mean glucose','中位血糖':'Median glucose','%T70-180':'TIR [3.9, 10.0)',
+ '%T<70':'TBR <3.9','%T<54':'TBR <3.0','%T>180':'TAR ≥10.0','%T>250':'TAR ≥13.9',
+ '%T>140':'TAR ≥7.8','%GRADEhyper':'GRADE hyper (%)','%GRADEhypo':'GRADE hypo (%)',
  'PGS(近似)':'PGS approximation'}
 MG=18.0182
 UNITCONV={'MAG':MG,'CONGA-1':MG,'CONGA-2':MG,'CONGA-4':MG,'SD':MG,'MAGE':MG,'平均血糖':MG,'中位血糖':MG,'MODD':MG}
 meta={c:json.loads((DATA/f'clinical/windows/{c}.meta.json').read_text()) for c in CELLS}
 frames={c:pd.read_parquet(DATA/f'clinical/windows/{c}.parquet') for c in CELLS}
+# uGMI replaces the 2018 GMI (2026-11-27): Bergenstal et al., Diabetologia 2026, mmol/mol form,
+# converted to NGSP % with the IFCC-NGSP master equation. Mean glucose column is in mg/dL.
+def ugmi_pct(mean_mgdl):
+ ifcc=1/(0.07808/(np.asarray(mean_mgdl,float)/MG)+0.003889)-23.497
+ return ifcc/10.929+2.15
+for c in CELLS:
+ frames[c]=frames[c].drop(columns=['GMI %']).assign(**{'uGMI %':ugmi_pct(frames[c]['平均血糖'])})
+ for d in meta[c]['dictionary']:
+  if d['name']=='GMI %': d['name']='uGMI %'
 cohort=pd.read_csv(DATA/'phenotype/cohort506.csv').set_index('subject_id')
 target=pd.read_csv(DATA/'phenotype/targets26.csv').set_index('subject_id')
 target=target.sort_values(['role','pair'],key=lambda x:x.map({'outlier':0,'control':1}) if x.name=='role' else x)
@@ -146,7 +155,7 @@ export(f,'fig1_design')
 # Figure 2: core clinical distributions, all core-20 distance summaries, event structure.
 f=plt.figure(figsize=(W,171/25.4));gs=f.add_gridspec(2,3,height_ratios=[1,1.7],
  left=.15,right=.98,bottom=.09,top=.9,wspace=.55,hspace=.54)
-for i,(m,lab,title) in enumerate([('MAG','MAG (mmol/L/h)','Glucose change rate'),('%T70-180','TIR [70, 180) mg/dL (%)','Time in range'),('%T<54','TBR <54 mg/dL (%)','Low-glucose exposure')]):
+for i,(m,lab,title) in enumerate([('MAG','MAG (mmol/L/h)','Glucose change rate'),('%T70-180','TIR [3.9, 10.0) mmol/L (%)','Time in range'),('%T<54','TBR <3.0 mmol/L (%)','Low-glucose exposure')]):
  ax=f.add_subplot(gs[0,i]);ecdf(ax,'d1_c1',m,lab);panel(ax,chr(97+i),title)
  ax.set_xlim(left=0)
 h=f.add_subplot(gs[1,:2]);panel(h,'d','Distribution agreement across 20 CGM metrics')
@@ -156,7 +165,7 @@ h.set_xticks(range(3),[LABEL[k] for k in mat.columns]);h.set_yticks(range(20),[N
 for i in range(20):
  for j in range(3):h.text(j,i,f'{mat.iloc[i,j]:.3f}',ha='center',va='center',fontsize=7,color='white' if mat.iloc[i,j]>.21 else '#233440')
 f.colorbar(im,ax=h,orientation='horizontal',fraction=.04,pad=.11,label='KS distance (lower is closer)')
-e=f.add_subplot(gs[1,2]);panel(e,'e','Event persistence');ecdf(e,'d1_c1','hypo70_longest_min','Longest <70 mg/dL event (min)');e.set_xlim(left=0)
+e=f.add_subplot(gs[1,2]);panel(e,'e','Event persistence');ecdf(e,'d1_c1','hypo70_longest_min','Longest <3.9 mmol/L event (min)');e.set_xlim(left=0)
 handles=[Line2D([0],[0],color=COL[s],ls='--' if s=='copy_paste' else '-',label=LABEL[s]) for s in LABEL]
 f.legend(handles=handles,loc='upper center',bbox_to_anchor=(.54,.982),ncol=4,frameon=False)
 export(f,'fig2_clinical')
@@ -180,7 +189,7 @@ studies=['Loop','DCLP3','DCLP5'];stcols=['#455F77','#A6BBC8','#DCE5E9']
 st.imshow(np.array([studies.index(x) for x in target.study])[:,None],aspect='auto',cmap=ListedColormap(stcols),vmin=0,vmax=2)
 st.set_yticks(range(26),[anon[s] for s in ids],fontsize=7);st.set_xticks([0],['Study'],rotation=90,rotation_mode='anchor',ha='right');st.tick_params(length=0)
 phim=ph.imshow(P,aspect='auto',cmap='YlGnBu',vmin=0,vmax=100);panel(ph,'a','CGM phenotype')
-ph.set_yticks([]);ph.set_xticks(range(6),['Mean','CV','TIR','TBR <70','MAG','CONGA-1'],rotation=45,ha='right',rotation_mode='anchor',fontsize=7)
+ph.set_yticks([]);ph.set_xticks(range(6),['Mean','CV','TIR','TBR <3.9','MAG','CONGA-1'],rotation=45,ha='right',rotation_mode='anchor',fontsize=7)
 zmax=max(1,np.max(np.abs(Z)));norm=TwoSlopeNorm(vmin=-zmax,vcenter=0,vmax=zmax)
 zim=zz.imshow(Z,aspect='auto',cmap='RdBu_r',norm=norm);panel(zz,'b','Membership evidence')
 zz.set_yticks([]);zz.set_xticks(range(6),['1d','1d+B','7d','1d','1d+B','7d']);zz.axvline(2.5,color='white',lw=2)
@@ -248,7 +257,7 @@ export(f,'figS1_clinical_configurations')
 f,axs=plt.subplots(2,3,figsize=(W,116/25.4),gridspec_kw=dict(left=.095,right=.99,bottom=.12,top=.89,wspace=.45,hspace=.58))
 joint=[]
 for j,c in enumerate(CELLS):
- for i,(xm,ym,xlab,ylab) in enumerate([('平均血糖','CV %','Mean glucose (mmol/L)','CV (%)'),('%T70-180','%T<70','TIR (%)','TBR <70 mg/dL (%)')]):
+ for i,(xm,ym,xlab,ylab) in enumerate([('平均血糖','CV %','Mean glucose (mmol/L)','CV (%)'),('%T70-180','%T<70','TIR (%)','TBR <3.9 mmol/L (%)')]):
   ax=axs[i,j];panel(ax,chr(97+i*3+j),CELL[j])
   # Equal-frequency conditional summaries use the full data; tied bin edges are merged.
   for s in ['real','ours','dimts']:
@@ -270,19 +279,26 @@ export(f,'figS2_joint_phenotypes')
 # Core-20 table in the main paper; all three configurations and all extra metrics in source data.
 def texescape(t):return str(t).replace('%',r'\%').replace('≥',r'$\geq$').replace('<',r'$<$')
 def lab(m):
- return {'%T70-180':r'TIR $70\leq G<180$ (\%)','%T<70':r'TBR $<70$ (\%)','%T<54':r'TBR $<54$ (\%)',
- '%T>180':r'TAR $\geq180$ (\%)','%T>250':r'TAR $\geq250$ (\%)','%T>140':r'Time $\geq140$ (\%)',
+ return {'%T70-180':r'TIR $3.9\leq G<10.0$ (\%)','%T<70':r'TBR $<3.9$ (\%)','%T<54':r'TBR $<3.0$ (\%)',
+ '%T>180':r'TAR $\geq10.0$ (\%)','%T>250':r'TAR $\geq13.9$ (\%)','%T>140':r'TAR $\geq7.8$ (\%)',
  '平均血糖':'Mean glucose','%GRADEhyper':r'GRADE hyper (\%)'}.get(m,texescape(m))
 lines=[r'\begin{table}[p]',r'\caption{Clinical CGM characteristics of one-day glucose windows. Values are medians [first, third quartiles].}',
  r'\label{tab:utility}',r'\centering\scriptsize\renewcommand{\arraystretch}{1.16}',r'\begin{tabular}{@{}lrrr@{}}',r'\toprule',r'Metric & Real background & CGM-FM & DiM-TS \\',r'\midrule']
-for m in CORE:
- vals=[]
- for s in ['real','ours','dimts']:
-  z=S[(S.cell=='d1_c1')&(S.set==s)&(S.metric==m)].iloc[0]
-  vals.append(f'{z["median"]:.2f} [{z.q1:.2f}, {z.q3:.2f}]')
- lines.append(lab(m)+' & '+' & '.join(vals)+r' \\')
+# Table 2 的行序按临床阅读习惯:先 time in ranges(TIR、TBR 由轻到重、TAR 由轻到重),
+# 再 SD 和 CV,最后其余指标。CORE 保持原顺序,它还决定源数据和其他图。
+TABLE_BLOCKS=[['%T70-180','%T<70','%T<54','%T>140','%T>180','%T>250'],['SD','CV %'],
+ ['平均血糖','MAGE','CONGA-1','MAG','GVP %','J-index','LBGI','HBGI','GRADE','%GRADEhyper','M-value','IGC']]
+assert sorted(sum(TABLE_BLOCKS,[]))==sorted(CORE)
+for b,block in enumerate(TABLE_BLOCKS):
+ if b: lines.append(r'\addlinespace[3pt]')
+ for m in block:
+  vals=[]
+  for s in ['real','ours','dimts']:
+   z=S[(S.cell=='d1_c1')&(S.set==s)&(S.metric==m)].iloc[0]
+   vals.append(f'{z["median"]:.2f} [{z.q1:.2f}, {z.q3:.2f}]')
+  lines.append(lab(m)+' & '+' & '.join(vals)+r' \\')
 lines += [r'\botrule',r'\end{tabular}',r'\par\smallskip\begin{minipage}{\linewidth}\footnotesize',
- r'Each set contains 5,741 windows; the real reference comprises 475 background participants. MAG is in mmol/L/h; mean glucose, SD, MAGE and CONGA-1 are in mmol/L. Thresholds in metric labels are in mg/dL and follow the implemented half-open intervals. GVP and CV are percentages; remaining composite measures retain their implementation-defined index scales. The summary is window-weighted; windows within a participant are not independent. Full distributions, copy-paste results, KS and Wasserstein distances, and the other release configurations are provided in the supplementary source data.',
+ r'Each set contains 5,741 windows; the real reference comprises 475 background participants. MAG is in mmol/L/h; mean glucose, SD, MAGE and CONGA-1 are in mmol/L. Thresholds in metric labels are in mmol/L and follow the implemented half-open intervals. GVP and CV are percentages; remaining composite measures retain their implementation-defined index scales. The summary is window-weighted; windows within a participant are not independent. Full distributions, copy-paste results, KS and Wasserstein distances, and the other release configurations are provided in the supplementary source data.',
  r'\end{minipage}',r'\end{table}']
 (TEX/'clinical_table.tex').write_text('\n'.join(lines)+'\n')
 report={'selfcheck_statistics':checks,'core20':CORE,'n_windows':{c:{s:len(v) for s,v in sets[c].items()} for c in CELLS},

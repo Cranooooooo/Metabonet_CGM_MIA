@@ -50,6 +50,11 @@ def cv_percent(g):
     c = _clean(g); m = c.mean()
     return float(100.0 * c.std(ddof=1) / m) if c.size > 1 and m > 0 else 0.0
 def gmi_percent(g):       return float(3.31 + 0.02392 * mean_glucose(g))  # Bergenstal 2018 (mg/dL form)
+def ugmi_percent(g):
+    """Updated GMI, Bergenstal et al. Diabetologia 2026 (mmol/mol form in the paper body),
+    converted to NGSP % with the IFCC-NGSP master equation. Replaces GMI in screening."""
+    ifcc = 1.0 / (0.07808 / (mean_glucose(g) / 18.0182) + 0.003889) - 23.497
+    return float(ifcc / 10.929 + 2.15)
 def pct_in(g, lo, hi):    c = _clean(g); return float(100.0 * np.mean((c >= lo) & (c <= hi))) if c.size else 0.0
 def pct_below(g, th):     c = _clean(g); return float(100.0 * np.mean(c < th)) if c.size else 0.0
 def pct_above(g, th):     c = _clean(g); return float(100.0 * np.mean(c > th)) if c.size else 0.0
@@ -277,6 +282,7 @@ METRIC_INFO: Dict[str, Dict[str, str]] = {
     "sd": {"group": "gv", "name": "SD"},
     "cv": {"group": "gv", "name": "Coefficient of Variation %"},
     "gmi": {"group": "dist", "name": "GMI %"},
+    "ugmi": {"group": "dist", "name": "uGMI %"},
     "tir_70_180": {"group": "range", "name": "% Time In Range 70-180"},
     "tbr_70": {"group": "range", "name": "% Time Below 70"},
     "tar_180": {"group": "range", "name": "% Time Above 180"},
@@ -318,7 +324,7 @@ def compute_window(g, dt_min: float = 5.0) -> Dict[str, float]:
     gr, gr_hypo, _gr_eu, gr_hyper = grade(g)
     return {
         "mean": mean_glucose(g), "median": median_glucose(g),
-        "sd": sd_glucose(g), "cv": cv_percent(g), "gmi": gmi_percent(g),
+        "sd": sd_glucose(g), "cv": cv_percent(g), "gmi": gmi_percent(g), "ugmi": ugmi_percent(g),
         "tir_70_180": pct_in(g, TH_LOW, TH_HIGH), "tbr_70": pct_below(g, TH_LOW),
         "tar_180": pct_above(g, TH_HIGH), "t_lt_54": pct_below(g, TH_VLOW),
         "t_gt_250": pct_above(g, TH_VHIGH), "tir_70_140": pct_in(g, 70, 140),

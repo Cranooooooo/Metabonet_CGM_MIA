@@ -1,12 +1,23 @@
 #!/bin/bash
 #PBS -N mechnull
 #PBS -P 11704243
-#PBS -l select=1:ncpus=32:mem=128gb
-#PBS -l walltime=10:00:00
+#PBS -l select=1:ncpus=16:mem=64gb
+#PBS -l walltime=02:00:00
 #PBS -j oe
-#PBS -o logs/mechanism_null.log
+#
+# 机制消融(7 个变换,真实侧与合成侧同时变换)的逐人版本。一个 cell 一个作业:
+#   for C in d1_c1 d1_c2 d7_c1; do qsub -v CELL=$C -o logs/mechanism_null_$C.pbs.log scripts/pbs/dev/mechanism_null.pbs; done
+# 全部回来后:python scripts/mechanism_null.py --merge(会对照冻结汇总自检)
+#
+# 纯 CPU,0 GPU + walltime 恰好 02:00:00 -> qdev 快车道;不写 mem= 会被 OOM kill(PITFALLS 8)。
+# 分片已存在就跳过,FORCE=1 强制重算。
 source "${REPO:-$HOME/workspace/Project_CGM/CGM-OutlierMIA-master}/scripts/pbs/env.sh"
 conda activate "$ENV_PREFIX"; cd "$REPO"
 set -euo pipefail
-mkdir -p logs
-python -u scripts/mechanism_null.py
+: "${CELL:?要 -v CELL=d1_c1|d1_c2|d7_c1}"
+mkdir -p logs results/matrix/mechanism_null
+OUT=results/matrix/mechanism_null/${CELL}.json
+if [ -f "$OUT" ] && [ "${FORCE:-0}" != "1" ]; then
+  echo "[mech] $OUT 已有,跳过(FORCE=1 可重算)"; exit 0
+fi
+python -u scripts/mechanism_null.py --cell "$CELL"

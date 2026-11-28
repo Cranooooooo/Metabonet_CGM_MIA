@@ -1,0 +1,19 @@
+#!/bin/bash
+#PBS -N vulncov
+#PBS -P 11704243
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=02:00:00
+#PBS -j oe
+#PBS -o logs/vuln_covariates.log
+#
+# 脆弱度 vs 人口学协变量。不训练任何东西,只读 membership_null.json 和
+# subjects.parquet 做相关/组间比较,秒级。
+#
+# 0 张 GPU + walltime 恰好 02:00:00 -> 路由到 qdev(每人可跑 100 个)。
+#   ⚠️ 不要写成 2:00:01,多一秒就掉出快车道(指南 §2)。
+# CPU 作业必须写 mem=(PITFALLS 第 8 条)。
+source "${REPO:-$HOME/workspace/Project_CGM/CGM-OutlierMIA-master}/scripts/pbs/env.sh"
+conda activate "$ENV_PREFIX"; cd "$REPO"
+set -euo pipefail
+mkdir -p logs
+python -u scripts/vulnerability_covariates.py

@@ -1,0 +1,45 @@
+#!/bin/bash
+#PBS -N mitnull
+#PBS -P 11704243
+#PBS -l select=1:ncpus=16:mem=64gb
+#PBS -l walltime=02:00:00
+#PBS -j oe
+#PBS -o logs/mitigation_null.pbs.log
+#
+# 后处理(level-strip / re-offset)的隐私侧数字。3 个 cell x 3 个 arm。
+#
+# 纯 CPU —— statistic.py 只用 NumPy。【不要】要 GPU:上次那样会被路由到 g1,
+# 然后和自己的训练战役抢那唯一一个 max_run=1 的槽位(PITFALLS 队列那条)。
+# CPU 作业必须写 mem=(PITFALLS 第 8 条),不写会被 OOM kill。
+#
+# 时长依据(实测尺寸,不是拍脑袋):
+#   发布集 kmin ~5,741 条,d1 维度 288/576、d7 维度 2016。
+#   每个 (cell, arm, variant) 是 26 目标 x 26 发布 = 676 次距离,单次 BLAS
+#   12x288x5741 ~ 2e7 flop(d7 约 7 倍)。9 个组合 x 3 个变换 = 18,252 次。
+#   主要成本是把 mmap 的发布集反复读进内存(d7 每个组合约 30 GB 顺序读)。
+#   -> 估计 1-2 小时,给 10 小时留 5 倍余量。
+#
+# 断点续跑:每个 (cell, arm) 一个分片文件,已存在就跳过。FORCE=1 强制重算。
+source "${REPO:-$HOME/workspace/Project_CGM/CGM-OutlierMIA-master}/scripts/pbs/env.sh"
+conda activate "$ENV_PREFIX"; cd "$REPO"
+set -euo pipefail
+mkdir -p logs results/matrix/mitigation_null
+LOG=logs/mitigation_null.live.log
+FORCE="${FORCE:-0}"
+{
+echo "===== $(date '+%F %T')  后处理隐私侧 ====="
+for C in d1_c1 d1_c2 d7_c1; do
+  for A in ours dimts copy_paste; do
+    OUT=results/matrix/mitigation_null/${C}_${A}.json
+    if [ -f "$OUT" ] && [ "$FORCE" != "1" ]; then
+      echo "---- $C/$A 已有 $OUT,跳过(FORCE=1 可重算) ----"; continue
+    fi
+    echo; echo "---- $C/$A  $(date '+%T') ----"
+    python -u scripts/mitigation_null.py --cell "$C" --arm "$A"
+  done
+done
+echo; echo "---- 合并 ----"
+python -u scripts/mitigation_null.py --merge
+echo; echo "===== MITIGATION NULL OK $(date '+%F %T') ====="
+} > "$LOG" 2>&1
+tail -60 "$LOG"
