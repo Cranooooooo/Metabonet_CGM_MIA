@@ -298,7 +298,7 @@ for b,block in enumerate(TABLE_BLOCKS):
    vals.append(f'{z["median"]:.2f} [{z.q1:.2f}, {z.q3:.2f}]')
   lines.append(lab(m)+' & '+' & '.join(vals)+r' \\')
 lines += [r'\botrule',r'\end{tabular}',r'\par\smallskip\begin{minipage}{\linewidth}\footnotesize',
- r'Each set contains 5,741 windows; the real reference comprises 475 background participants. MAG is in mmol/L/h; mean glucose, SD, MAGE and CONGA-1 are in mmol/L. Thresholds in metric labels are in mmol/L and follow the implemented half-open intervals. GVP and CV are percentages; remaining composite measures retain their implementation-defined index scales. The summary is window-weighted; windows within a participant are not independent. Full distributions, copy-paste results, KS and Wasserstein distances, and the other release configurations are provided in the supplementary source data.',
+ r'Each set contains 5,741 windows; the real windows come from the 475 background participants. Range thresholds are in mmol/L. Mean glucose, SD, MAGE and CONGA-1 are in mmol/L and MAG in mmol/L/h; the remaining measures without a unit are indices. Values are pooled over windows. Full distributions, the copy--paste control, KS and Wasserstein distances and the other configurations are in the source data.',
  r'\end{minipage}',r'\end{table}']
 (TEX/'clinical_table.tex').write_text('\n'.join(lines)+'\n')
 report={'selfcheck_statistics':checks,'core20':CORE,'n_windows':{c:{s:len(v) for s,v in sets[c].items()} for c in CELLS},

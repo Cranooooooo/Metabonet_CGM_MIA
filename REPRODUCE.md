@@ -24,7 +24,7 @@ DiM-TS needs its own environment and a compiled Mamba kernel (`docs/DIMTS.md`). 
 
 ```bash
 make paper          # tables, figure data, source data, matplotlib figures, demo data
-make paper-check    # the same, then fails if any committed data file changed
+make paper-check    # the same, then fails unless every committed data file is regenerated (numbers to rtol 1e-9)
 ```
 
 `make paper` runs, in order:

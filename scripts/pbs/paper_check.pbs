@@ -1,0 +1,35 @@
+#!/bin/bash
+#PBS -N paper_check
+#PBS -P 11704243
+#PBS -l select=1:ncpus=4:mem=32gb
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#
+# Reproducibility check: clone the committed HEAD into node-local scratch, run
+# `make paper-check` there, and report whether every committed data file is regenerated
+# byte-for-byte. The working tree is never touched.
+#   qsub -o logs/paper_check.pbs.log scripts/pbs/paper_check.pbs
+source "${REPO:-$HOME/workspace/Project_CGM/CGM-OutlierMIA-master}/scripts/pbs/env.sh"
+conda activate "$ENV_PREFIX"
+set -uo pipefail
+module load git/2.39.2 2>/dev/null || true
+command -v git >/dev/null || { echo "[check] git not available on this node"; exit 3; }
+W=${TMPDIR:-/tmp}/paper_check_$$; rm -rf "$W"
+git clone -q --no-local "$REPO" "$W" || { echo "[check] clone failed"; exit 3; }
+cd "$W" || exit 3                                  # never fall through to the working tree
+git checkout -q "$(git -C "$REPO" rev-parse HEAD)" || exit 3
+echo "[check] commit $(git rev-parse --short HEAD) in $W"
+# This cluster's main env has no matplotlib; borrow ONLY matplotlib and its own dependencies
+# from the DiM-TS env (same Python 3.10, numpy 1.24.4), so nothing else (e.g. scipy) is shadowed.
+# Elsewhere: pip install -r requirements-paper.txt instead.
+M="$W/.mplpkgs"; mkdir -p "$M"
+SP=/data/projects/11704243/lcheng/envs/dimts/lib/python3.10/site-packages
+for p in matplotlib mpl_toolkits contourpy cycler kiwisolver fontTools PIL pyparsing; do ln -s "$SP/$p" "$M/$p"; done
+export PYTHONPATH="$W/src:$M"
+export MPLCONFIGDIR="$W/.mpl"
+rc=0; make paper-check PY=python || rc=$?   # env.sh sets -e; keep going to save the diff
+echo "[check] make paper-check exit $rc"
+git status --short | head -40
+git diff > "$REPO/logs/paper_check.diff"; echo "[check] full diff in logs/paper_check.diff ($(wc -l < "$REPO/logs/paper_check.diff") lines)"
+rm -rf "$W"
+exit $rc

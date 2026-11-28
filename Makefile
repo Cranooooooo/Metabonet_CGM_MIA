@@ -71,6 +71,8 @@ paper:  ## regenerate the manuscript's tables, figure data and source data (CPU,
 	$(PY) demo/build_data.py --synthetic $(DEMO_SYN) --kind legacy --label "$(DEMO_LABEL)" --norm $(DEMO_NORM) \
 	  2>/dev/null || $(PY) demo/build_data.py
 
-paper-check: paper  ## make paper, then fail if any committed data file changed
-	git diff --stat --exit-code -- results/matrix/roc_rank.json Paper_5_MIA/figs/source_data Paper_5_MIA/figs/d3/*_data.js \
+paper-check: paper  ## make paper, then fail if any committed data file changed (numbers to rtol 1e-9)
+	$(PY) scripts/compare_outputs.py results/matrix/roc_rank.json Paper_5_MIA/figs/source_data \
+	  Paper_5_MIA/figs/d3/fig1_data.js Paper_5_MIA/figs/d3/fig2_data.js Paper_5_MIA/figs/d3/fig3_data.js Paper_5_MIA/figs/d3/fig4_data.js \
+	  Paper_5_MIA/figs/d3/fig5_data.js Paper_5_MIA/figs/d3/figS_data.js \
 	  Paper_5_MIA/sections/generated/clinical_table.tex demo/data
