@@ -77,3 +77,6 @@ paper-npjdm/*.blg
 paper-npjdm/*.spl
 .build/
 paper-npjdm-src.zip
+
+# Screenshots written by demo/tools/check_page.py
+demo/_shots/

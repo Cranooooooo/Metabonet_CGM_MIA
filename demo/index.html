@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthetic CGM Audit</title>
+<script>window.__errs = []; addEventListener("error", e => __errs.push(e.message + " @" + (e.filename || "").split("/").pop() + ":" + e.lineno));</script>
+<style>
+  :root {
+    --bg: #FBFBFA; --panel: #FFFFFF; --ink: #222222; --mute: #5F6B72; --faint: #9AA4AA;
+    --rule: #E2E6E9; --soft: #F2F4F5;
+    --cgmfm: #167D9A; --dimts: #B8433A; --grey: #8C969C; --copy: #222222;
+    --atyp: #86609A; --ctrl: #527E69; --warn: #9A6A12; --warnbg: #FBF3E1;
+    --band: #E8F1F4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15181A; --panel: #1C2023; --ink: #E7EAEC; --mute: #A3ADB3; --faint: #6E787E;
+      --rule: #30363A; --soft: #252A2E; --cgmfm: #3FA9C8; --dimts: #E06B60; --grey: #8C969C;
+      --copy: #E7EAEC; --atyp: #B48CC8; --ctrl: #7DB497; --warn: #E8B85A; --warnbg: #2E2716; --band: #1F3038;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #15181A; --panel: #1C2023; --ink: #E7EAEC; --mute: #A3ADB3; --faint: #6E787E;
+    --rule: #30363A; --soft: #252A2E; --cgmfm: #3FA9C8; --dimts: #E06B60; --grey: #8C969C;
+    --copy: #E7EAEC; --atyp: #B48CC8; --ctrl: #7DB497; --warn: #E8B85A; --warnbg: #2E2716; --band: #1F3038;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  header { max-width: 1080px; margin: 0 auto; padding: 28px 16px 8px; }
+  header h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--mute); max-width: 760px; }
+  nav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--rule); }
+  nav .in { max-width: 1080px; margin: 0 auto; padding: 0 16px; display: flex; gap: 4px; overflow-x: auto; }
+  nav a { padding: 10px 12px; color: var(--mute); text-decoration: none; white-space: nowrap;
+    border-bottom: 2px solid transparent; font-size: 14px; }
+  nav a.on { color: var(--ink); border-bottom-color: var(--ink); }
+  main { max-width: 1080px; margin: 0 auto; padding: 8px 16px 60px; }
+  section { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 20px 22px; margin: 18px 0; }
+  section h2 { margin: 0 0 4px; font-size: 18px; }
+  section h2 .n { color: var(--faint); font-weight: 600; margin-right: 6px; }
+  .lede { color: var(--mute); margin: 0 0 14px; max-width: 800px; }
+  .row { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+  .col { flex: 1 1 320px; min-width: 0; }
+  .ctl { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; align-items: center; }
+  .ctl .lab { color: var(--mute); font-size: 13px; margin-right: 4px; }
+  button.chip { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 14px; cursor: pointer;
+    border: 1px solid var(--rule); background: var(--soft); color: var(--ink); }
+  button.chip.on { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+  button.big { font: inherit; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--ink);
+    background: var(--panel); color: var(--ink); cursor: pointer; }
+  button.big.primary { background: var(--ink); color: var(--panel); }
+  button:disabled { opacity: 0.45; cursor: default; }
+  svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+  svg text { fill: var(--ink); font-size: 12px; }
+  .axis path, .axis line { stroke: var(--faint); }
+  .axis text { fill: var(--mute); font-size: 11px; }
+  .note { font-size: 13px; color: var(--mute); }
+  .stat { display: inline-block; margin: 0 18px 8px 0; }
+  .stat b { display: block; font-size: 22px; font-weight: 650; }
+  .stat span { font-size: 12px; color: var(--mute); }
+  .banner { background: var(--warnbg); color: var(--warn); border: 1px solid var(--warn); border-radius: 6px;
+    padding: 8px 12px; font-size: 13px; margin: 0 0 14px; }
+  .card { border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; background: var(--soft); }
+  .card h3 { margin: 0 0 6px; font-size: 14px; }
+  table.mini { border-collapse: collapse; font-size: 13px; width: 100%; }
+  table.mini td, table.mini th { padding: 3px 6px; border-bottom: 1px solid var(--rule); text-align: left; }
+  table.mini th { color: var(--mute); font-weight: 500; }
+  .tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 8px; color: #fff; }
+  .det { font-weight: 650; }
+  footer { max-width: 1080px; margin: 0 auto; padding: 0 16px 40px; color: var(--mute); font-size: 13px; }
+  .tt { position: fixed; pointer-events: none; background: var(--ink); color: var(--panel); font-size: 12px;
+    padding: 4px 8px; border-radius: 4px; opacity: 0; transition: opacity .1s; z-index: 10; }
+  .choice { cursor: pointer; border: 2px solid transparent; border-radius: 6px; }
+  .choice:hover { border-color: var(--faint); }
+  .choice.right { border-color: var(--ctrl); } .choice.wrong { border-color: var(--dimts); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Who can tell you were in the training data?</h1>
+  <p>An interactive companion to <i>Privacy risks and glycaemic fidelity of synthetic continuous glucose
+  monitoring data</i>. Every number in sections 1–4 is read from the study's committed results; section 5 lets
+  you test, by eye, whether synthetic CGM days can be told apart from real ones.</p>
+</header>
+<nav><div class="in" id="nav"></div></nav>
+<main>
+  <section id="s-how">
+    <h2><span class="n">1</span>How the membership audit works</h2>
+    <p class="lede">For each of 26 target participants, one generator is trained on the 475 background participants
+    <i>plus that target</i> (the member release), and 25 more are trained with a different target instead
+    (non-member references). If the generator memorised something about the target, the target's real recordings
+    sit closer to the member release than to the references. A target is <b>detected</b> when the member release is
+    the closest of all 26 (empirical <i>p</i> = 1/26).</p>
+    <div class="ctl" id="how-ctl"></div>
+    <div id="how-plot"></div>
+    <p class="note" id="how-note"></p>
+  </section>
+
+  <section id="s-audit">
+    <h2><span class="n">2</span>Audit explorer</h2>
+    <p class="lede">Choose a release setting and a generator. Left: the membership ROC curve across every rank
+    threshold (shaded: pointwise 95% bootstrap band). Right: where each target's member release ranked among its 26
+    releases. Click a target to see its glucose profile and how it fared under each generator.</p>
+    <div class="ctl" id="audit-cell"></div>
+    <div class="ctl" id="audit-arm"></div>
+    <div class="row">
+      <div class="col" style="flex:0 1 330px"><div id="roc"></div></div>
+      <div class="col"><div id="ranks"></div><div id="stats" style="margin-top:6px"></div></div>
+    </div>
+    <div class="row" style="margin-top:10px"><div class="col" id="pcard"></div></div>
+  </section>
+
+  <section id="s-mech">
+    <h2><span class="n">3</span>Where DiM-TS leaks: temporal order</h2>
+    <p class="lede">The audit was repeated after transforming every real and synthetic sequence. Operations that keep
+    the order of readings leave DiM-TS detections almost unchanged; removing temporal order more than halves them.
+    The example below is one real day from a background participant.</p>
+    <div class="ctl" id="mech-ctl"></div>
+    <div class="row">
+      <div class="col"><div id="mech-trace"></div><p class="note" id="mech-note"></p></div>
+      <div class="col" style="flex:0 1 380px"><div id="mech-bars"></div></div>
+    </div>
+  </section>
+
+  <section id="s-fid">
+    <h2><span class="n">4</span>Clinical fidelity</h2>
+    <p class="lede">Kolmogorov–Smirnov distance between synthetic and real windows for 20 CGM metrics (0 = identical
+    distributions). The copy-paste control, which resamples real windows, shows the size of pure sampling noise.</p>
+    <div class="ctl" id="fid-cell"></div>
+    <div class="row">
+      <div class="col"><div id="ks"></div></div>
+      <div class="col" style="flex:0 1 380px"><div class="ctl" id="fid-metric"></div><div id="ecdf"></div>
+        <p class="note">One-day glucose windows: 5,741 per set.</p></div>
+    </div>
+  </section>
+
+  <section id="s-turing">
+    <h2><span class="n">5</span>Turing test: which day is real?</h2>
+    <div id="turing-banner"></div>
+    <p class="lede">Each round shows two one-day CGM traces drawn with identical scales and styling. One is a real day
+    from a background participant, the other comes from the synthetic pool. Pick the real one. Your accuracy is
+    compared with chance and with a simple machine baseline.</p>
+    <div id="turing"></div>
+  </section>
+</main>
+<footer>
+  Data: MetaboNet v1.1 (people with type 1 diabetes; Loop, DCLP3, DCLP5, PEDAP, HUPA-UCM). Rebuild the data file with
+  <code>python demo/build_data.py</code>. Units are mmol/L throughout.
+  <span style="float:right"><a href="#" id="theme" style="color:inherit">toggle theme</a></span>
+</footer>
+<div class="tt" id="tt"></div>
+<script src="vendor/d3.v7.min.js"></script>
+<script src="data/demo_data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/how.js"></script>
+<script src="js/audit.js"></script>
+<script src="js/mech.js"></script>
+<script src="js/fidelity.js"></script>
+<script src="js/turing.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

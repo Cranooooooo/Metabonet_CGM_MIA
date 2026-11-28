@@ -1,0 +1,24 @@
+#!/bin/bash
+#PBS -N demo_build
+#PBS -P 11704243
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=00:30:00
+#PBS -j oe
+#
+# Rebuild demo/data/demo_data.js and check the page in headless Firefox (CPU only, qdev lane).
+#   qsub -o logs/demo_build.pbs.log demo/build_demo.pbs
+# Synthetic pool for the Turing test: set SYN to a samples.npy; the default is the earlier
+# DiM-TS release (875-participant cohort) kept in viz_package, because the paper's samples are gone.
+source "${REPO:-$HOME/workspace/Project_CGM/CGM-OutlierMIA-master}/scripts/pbs/env.sh"
+conda activate "$ENV_PREFIX"; cd "$REPO"
+set -euo pipefail
+SYN=${SYN:-/data/projects/11704243/lcheng/viz_package/runs/dimts_h128_rep1/base/samples.npy}
+python -u demo/build_data.py --synthetic "$SYN" --kind legacy \
+  --label "DiM-TS (hidden size 128, 100,000 steps), base release of the earlier 875-participant cohort" \
+  --norm 144.77699279785156 56.93595886230469 5.0
+if command -v firefox >/dev/null; then
+  python3 demo/tools/check_page.py demo/index.html demo/_shots \
+    "document.querySelector('#how-ctl .big').click(); document.querySelector('#ranks circle').dispatchEvent(new MouseEvent('click',{bubbles:true}));"
+else
+  echo "[demo] firefox not on this node; page check skipped"
+fi
