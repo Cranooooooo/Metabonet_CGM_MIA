@@ -34,10 +34,13 @@ The weights and samples of the models evaluated in the paper are no longer avail
 therefore states which pool it is showing:
 
 - **placeholder**: a simple stochastic glucose model written to test the page;
-- **legacy** (current default of `build_demo.pbs`): the base release of an earlier DiM-TS model trained on
+- **legacy** (`build_demo.pbs`): the base release of an earlier DiM-TS model trained on
   a previous 875-participant MetaboNet cohort. It shows what DiM-TS-style samples look like, but it is not
   the audited model;
-- **paper**: samples from a model retrained with the paper's settings (`--synthetic`).
+- **paper** (current): 300 one-day windows from the CGM-FM model released at
+  [lcheng2/CGM-FM](https://huggingface.co/lcheng2/CGM-FM), trained again with the paper's data and settings
+  (`demo/sample_cgmfm.pbs`, or `python demo/tools/sample_cgmfm.py --hf lcheng2/CGM-FM --setting d1_c1 --n 300 out.npy`).
+  On six clinical features a 1-NN two-sample test tells these apart from real days 46% of the time, i.e. at chance.
 
 Real days are drawn only from background participants, never from the 26 audit targets.
 `demo/tools/check_page.py` opens the page in headless Firefox, reports script errors and saves a

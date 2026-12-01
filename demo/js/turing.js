@@ -103,6 +103,9 @@ const Turing = (function () {
       legacy: `<b>Earlier DiM-TS release, not the paper's models.</b> The synthetic days come from ${T.source}. That model was
         trained on an earlier 875-participant MetaboNet cohort with the same one-day windows; the paper's CGM-FM and DiM-TS
         samples are not available. Treat the result as evidence about DiM-TS-style generators, not about the audited models.`,
+      paper: `<b>Synthetic pool: ${T.source}.</b> The original weights from the study are no longer available, so this model
+        was trained again with the same data, architecture and settings; it is a fresh draw of the same procedure, not the
+        exact model whose membership was audited.`,
     }[T.kind];
     if (banner) d3.select('#turing-banner').html(`<div class="banner">${banner} Rebuild with
       <code>python demo/build_data.py --synthetic samples.npy</code> after sampling a trained model.</div>`);

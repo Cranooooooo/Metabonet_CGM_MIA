@@ -80,3 +80,6 @@ paper-npjdm-src.zip
 
 # Screenshots written by demo/tools/check_page.py
 demo/_shots/
+
+# Training checkpoints (released as EMA weights on https://huggingface.co/lcheng2/CGM-FM)
+Paper_5_MIA/ckpt/

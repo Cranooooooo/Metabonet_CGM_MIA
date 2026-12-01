@@ -11,10 +11,10 @@ export NUMBA_NUM_THREADS = $(THREADS)
 COHORT  ?= data/cohort/metabonet875
 OUT     ?= results/outliers
 SEED    ?= 2026
-# Turing-test pool for the demo (see demo/README.md); falls back to the placeholder if absent.
-DEMO_SYN   ?= /data/projects/11704243/lcheng/viz_package/runs/dimts_h128_rep1/base/samples.npy
-DEMO_LABEL ?= DiM-TS (hidden size 128, 100,000 steps), base release of the earlier 875-participant cohort
-DEMO_NORM  ?= 144.77699279785156 56.93595886230469 5.0
+# Turing-test pool for the demo: 300 one-day windows sampled from the released CGM-FM model
+# (demo/sample_cgmfm.pbs); falls back to the placeholder pool if the file is absent.
+DEMO_SYN   ?= demo/data/cgmfm_d1_c1_samples.npy
+DEMO_LABEL ?= CGM-FM retrained with the paper's settings (one-day glucose background model, 25,000 steps, EMA weights, 500 Euler steps)
 
 .PHONY: help install test smoke fake cohort outliers stability consensus design clean-results paper paper-check
 
@@ -68,7 +68,7 @@ paper:  ## regenerate the manuscript's tables, figure data and source data (CPU,
 	cd Paper_5_MIA && $(PY) tools/export_d3_data.py
 	cd Paper_5_MIA && $(PY) tools/export_audit_data.py
 	cd Paper_5_MIA && $(PY) tools/export_temporal_audit_data.py
-	$(PY) demo/build_data.py --synthetic $(DEMO_SYN) --kind legacy --label "$(DEMO_LABEL)" --norm $(DEMO_NORM) \
+	$(PY) demo/build_data.py --synthetic $(DEMO_SYN) --kind paper --label "$(DEMO_LABEL)" \
 	  2>/dev/null || $(PY) demo/build_data.py
 
 paper-check: paper  ## make paper, then fail if any committed data file changed (numbers to rtol 1e-9)

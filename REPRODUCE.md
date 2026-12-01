@@ -114,6 +114,21 @@ Replace `--job base` by `--job include_<dataset>__<id>` for each of the 26 targe
 other settings (seven-day runs used 12,000 steps). Optimizer, batch, EMA and sampling settings are the
 defaults in `src/cgmoutlier/generators/igfm.py` and are listed in the manuscript's generator-settings table.
 
+## Released models
+
+The CGM-FM background models of all three settings are on the Hugging Face Hub at
+[lcheng2/CGM-FM](https://huggingface.co/lcheng2/CGM-FM) (EMA weights, configs, model card; CC BY-NC 4.0).
+They were trained again with the commands above after the original run archive was lost, so they are a
+fresh run of the audited procedure rather than the audited weights. To draw synthetic CGM:
+
+```bash
+pip install huggingface_hub safetensors
+python demo/tools/sample_cgmfm.py --hf lcheng2/CGM-FM --setting d1_c1 --n 100 --mmol out.npy
+```
+
+`scripts/export_cgmfm_hf.py` builds the release from training checkpoints and checks that the exported weights
+reproduce the checkpoint's samples exactly.
+
 ## What will not match exactly
 
 - **Training randomness.** Every model was trained once. A retrained model gives a new release, so detections

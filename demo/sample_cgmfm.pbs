@@ -1,0 +1,23 @@
+#!/bin/bash
+#PBS -N cgmfm_sample
+#PBS -P 11704243
+#PBS -l select=1:ncpus=16:mem=32gb
+#PBS -l walltime=02:00:00
+#PBS -j oe
+#
+# Sample the retrained one-day CGM-FM background model on CPU and rebuild the demo's
+# Turing-test pool from it.   qsub -o logs/cgmfm_sample.pbs.log demo/sample_cgmfm.pbs
+# The checkpoint zip is read in node-local scratch; nothing is unpacked into the repository.
+source "${REPO:-$HOME/workspace/Project_CGM/CGM-OutlierMIA-master}/scripts/pbs/env.sh"
+conda activate "$ENV_PREFIX"; cd "$REPO"
+set -euo pipefail
+ZIP=${ZIP:-Paper_5_MIA/ckpt/MIA_CGMFM.zip}
+CK=${CK:-MIA_CGMFM/cgm_fm_ckpts/igfm_priv_d1_c1/base/iter-25000.pt}
+N=${N:-300}
+W=${TMPDIR:-/tmp}/cgmfm_$$; mkdir -p "$W"
+unzip -q -o "$ZIP" "$CK" -d "$W"
+export OMP_NUM_THREADS=16 MKL_NUM_THREADS=16
+python -u demo/tools/sample_cgmfm.py --ckpt "$W/$CK" --T 288 --C 1 --n "$N" demo/data/cgmfm_d1_c1_samples.npy
+python -u demo/build_data.py --synthetic demo/data/cgmfm_d1_c1_samples.npy --kind paper \
+  --label "CGM-FM retrained with the paper's settings (one-day glucose background model, 25,000 steps, EMA weights, 500 Euler steps)"
+rm -rf "$W"

@@ -1,0 +1,23 @@
+#!/bin/bash
+#PBS -N cgmfm_hf
+#PBS -P 11704243
+#PBS -l select=1:ncpus=8:mem=16gb
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#
+# Export the CGM-FM background models (EMA weights + config + model card), check them
+# against the training checkpoints, upload to the Hugging Face Hub, then download them back
+# and draw samples from the Hub copy as an end-to-end test.
+#   qsub -o logs/export_cgmfm_hf.pbs.log scripts/pbs/export_cgmfm_hf.pbs
+source "${REPO:-$HOME/workspace/Project_CGM/CGM-OutlierMIA-master}/scripts/pbs/env.sh"
+conda activate "$ENV_PREFIX"; cd "$REPO"
+set -euo pipefail
+export HF_TOKEN=$(cat /data/projects/11704243/lcheng/.cache/huggingface/token)
+export HF_HOME=${TMPDIR:-/tmp}/hfhome_$$          # fresh cache: the test really downloads from the Hub
+REPO_ID=${REPO_ID:-lcheng2/CGM-FM}
+OUT=${TMPDIR:-/tmp}/cgmfm_hf_$$
+export OMP_NUM_THREADS=8
+python -u scripts/export_cgmfm_hf.py --out "$OUT" --upload "$REPO_ID"
+unset HF_TOKEN
+python -u demo/tools/sample_cgmfm.py --hf "$REPO_ID" --setting d1_c1 --n 4 --steps 50 --mmol "$OUT/hub_test.npy"
+rm -rf "$OUT" "$HF_HOME"
