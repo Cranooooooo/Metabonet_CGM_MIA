@@ -83,3 +83,12 @@ demo/_shots/
 
 # Training checkpoints (released as EMA weights on https://huggingface.co/lcheng2/CGM-FM)
 Paper_5_MIA/ckpt/
+
+# Real patient data and manuscript drafts must never be committed
+data/cohort/
+Paper/
+paper-npjdm/
+paper_writting_misc/
+.claude/
+Paper_5_MIA/*
+!Paper_5_MIA/tools/
