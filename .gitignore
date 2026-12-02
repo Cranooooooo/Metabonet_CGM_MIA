@@ -77,3 +77,10 @@ paper-npjdm/*.blg
 paper-npjdm/*.spl
 .build/
 paper-npjdm-src.zip
+
+# Real patient data and manuscript drafts must never be committed
+data/cohort/
+Paper/
+paper-npjdm/
+paper_writting_misc/
+.claude/
